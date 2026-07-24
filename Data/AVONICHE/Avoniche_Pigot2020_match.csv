@@ -1,0 +1,42 @@
+﻿Avoniche_acronym,Avoniche_fullName,Pigot2020_fullName
+Pa,Plants aquatic,Herbivore (A)
+Pt,Plants terrestrial,Herbivore (T)
+Ne,Nectar,Nectarivore
+Se,Seed,Granivore
+Fr,Fruit,Frugivore
+In,Invertebrate,Invertivore
+Ap,Aquatic prey,Aquatic predator
+Vt,Vertebrate,Vertivore
+Ca,Carrion,Scavenger
+PAG,Plants Aquatic Ground,Herbivore aquatic ground
+PAS,Plants Aquatic Surface,Herbivore aquatic surface
+PAD,Plants Aquatic Dive,Herbivore aquatic dive
+PEL,Plants Elevated,Herbivore arboreal
+PGR,Plants Ground,Herbivore ground
+NAE,Nectar Aerial,Nectarivore aerial
+NGL,Nectar Glean,Nectarivore glean
+SEL,Seeds Elevated,Granivore arboreal
+SGR,Seeds Ground,Granivore ground
+FAE,Fruit Aerial,Frugivore aerial
+FGL,Fruit Glean,Frugivore glean
+FGR,Fruit Ground,Frugivore ground
+IAE,Invertebrates Aerial Screening,Invertivore aerial
+ISA,Invertebrates Sally-to-Air,Invertivore sally air
+ISS,Invertebrates Sally-to-Surface,Invertivore sally surface
+ISG,Invertebrates Sally-to-Ground,Invertivore sally ground
+IVS,Invertebrates Vertical Substrate,Invertivore bark
+IGE,Invertebrates Glean Elevated,Invertivore glean arboreal
+IGG,Invertebrates Glean Ground,Invertivore ground
+APA,Aquatic Predator Air,Aquatic aerial
+APL,Aquatic Predator Plunge,Aquatic plunge
+APP,Aquatic Predator Perch,Aquatic perch
+APG,Aquatic Predator Ground,Aquatic ground
+APS,Aquatic Predator Surface,Aquatic surface
+APD,Aquatic Predator Dive,Aquatic dive
+VAE,Vertebrates Aerial Screening,Vertivore aerial
+VAS,Vertebrates Air-to-Surface,Vertivore air to surface
+VPE,Vertebrates Perch,Vertivore perch
+VGE,Vertebrates Glean Elevated,Vertivore arboreal
+VGG,Vertebrates Glean Ground,Vertivore ground
+CAQ,Carrion Aquatic,NA
+CGR,Carrion Ground,Scavenger ground
