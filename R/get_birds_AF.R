@@ -13,6 +13,7 @@ library(dplyr)
 library(tidyterra)
 library(pbapply)
 library(data.table)
+library(qs)
 
 # set working directory
 # at the BUC
@@ -41,17 +42,7 @@ all_birds_richness_map[all_birds_richness$cell] <- all_birds_richness$Richness
 # all_birds_richness_map <- crop(all_birds_richness_map, atlantic_forest)
 plot(all_birds_richness_map, main = "All birds")
 
-# Download Atlantic Forest shape file from IBGE
-dir.create(here(dist_folder,"biomas"), showWarnings = FALSE)
-
-if(!file.exists(here(dist_folder,"biomas/lm_bioma_250.shp"))){
-  url <- "https://geoftp.ibge.gov.br/informacoes_ambientais/estudos_ambientais/biomas/vetores/Biomas_250mil.zip"
-  dest <- here(dist_folder,"biomas/biomas_ibge.zip")
-  
-  download.file(url, dest)
-  unzip(dest, exdir = here(dist_folder,"biomas"))
-}
-
+# Get Atlantic Forest shape file 
 AF <- vect(here("Data/ma_limite_integrador_muylaert_et_al_2018_wgs84.shp"))
 
 # Get atlantic forest cells
@@ -89,20 +80,23 @@ frugivorous <- avoniche %>%
   mutate(Species = Species1,
          Family = Family1,
          Order = Order1) %>%
-  filter(Fr >= 0.4) %>%
+  filter(Fr >= 40) %>%
   # select only diet traits
   select(Species, Family, Order, Fr) 
-nrow(frugivorous) # 4312
+nrow(frugivorous) # 1920
 
 # add diet information to the atlantic forest birds
 AF_birds_frugi <- merge(AF_birds, frugivorous,
                         by.x = "sps",
                         by.y = "Species")
-nrow(AF_birds_frugi) # 369
+nrow(AF_birds_frugi) # 193
 
 # Save list of frugivorous birds species from the AF
 qsave(AF_birds_frugi,
-          here(dist_folder,"AF_birds_species_data.qs"))
+      here(dist_folder,"AF_birds_species_data.qs"))
+# write.csv(AF_birds_frugi,
+#           here(dist_folder,"AF_birds_species_data.csv"),
+#           row.names = FALSE)
 # AF_birds_frugi <- qread(here(dist_folder,"AF_birds_species_data.qs"))
 
 # Make richness map of all frugvorous birds in the AF
