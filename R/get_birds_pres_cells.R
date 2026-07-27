@@ -20,7 +20,7 @@ library(dplyr)
 library(tidyterra)
 library(pbapply)
 library(data.table)
-library(qs)
+library(qs2)
 
 # set working directory
 # at the BUC
@@ -63,8 +63,8 @@ all_birds_cells <- pblapply(1:length(all_birds), function(i){
 length(all_birds_cells) # 11125
 
 all_birds_cells_data <- rbindlist(all_birds_cells)
-qsave(all_birds_cells_data, "Data/all_birds_cells.qs")
-# all_birds_cells_data <- qread("Data/all_birds_cells.qs")
+qs_save(all_birds_cells_data, "Data/all_birds_cells.qs2")
+# all_birds_cells_data <- qread("Data/all_birds_cells.qs2")
 
 # Make richness map of all birds of the world
 all_birds_richness <- all_birds_cells_data %>%

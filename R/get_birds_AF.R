@@ -13,7 +13,7 @@ library(dplyr)
 library(tidyterra)
 library(pbapply)
 library(data.table)
-library(qs)
+library(qs2)
 
 # set working directory
 # at the BUC
@@ -28,7 +28,7 @@ ras <- rast(here(dist_folder,"empty_raster.tif"))
 dist_folder <- here(getwd(),"Data")
 
 # Load dataframe with all bird species of the World
-all_birds_cells_data <- qread("Data/all_birds_cells.qs")
+all_birds_cells_data <- qs_read("Data/all_birds_cells.qs2")
 
 # Make richness map of all birds of the world
 all_birds_richness <- all_birds_cells_data %>%
@@ -92,12 +92,12 @@ AF_birds_frugi <- merge(AF_birds, frugivorous,
 nrow(AF_birds_frugi) # 193
 
 # Save list of frugivorous birds species from the AF
-qsave(AF_birds_frugi,
-      here(dist_folder,"AF_birds_species_data.qs"))
+qs_save(AF_birds_frugi,
+      here(dist_folder,"AF_birds_species_data.qs2"))
 # write.csv(AF_birds_frugi,
 #           here(dist_folder,"AF_birds_species_data.csv"),
 #           row.names = FALSE)
-# AF_birds_frugi <- qread(here(dist_folder,"AF_birds_species_data.qs"))
+# AF_birds_frugi <- qs_read(here(dist_folder,"AF_birds_species_data.qs2"))
 
 # Make richness map of all frugvorous birds in the AF
 AF_birds_frugi_richness <- AF_birds_cells %>%
