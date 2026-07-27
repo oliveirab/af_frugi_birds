@@ -122,3 +122,5 @@ plot(AF, add=TRUE)
 par(mfrow=c(1,1))
 plot(AF_birds_richness_map, AF_birds_frugi_richness_map,
      xlab = "All birds", ylab = "Frugivorous birds")
+
+#############
