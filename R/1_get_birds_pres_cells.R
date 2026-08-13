@@ -13,7 +13,6 @@
 # .libPaths(c(my_lib, .libPaths()))
 
 library(terra)
-library(letsR)
 library(here)
 library(sf)
 library(dplyr)
@@ -64,7 +63,7 @@ length(all_birds_cells) # 11125
 
 all_birds_cells_data <- rbindlist(all_birds_cells)
 qs_save(all_birds_cells_data, "Data/all_birds_cells.qs2")
-# all_birds_cells_data <- qread("Data/all_birds_cells.qs2")
+# all_birds_cells_data <- qs_read("Data/all_birds_cells.qs2")
 
 # Make richness map of all birds of the world
 all_birds_richness <- all_birds_cells_data %>%

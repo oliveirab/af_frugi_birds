@@ -1,0 +1,208 @@
+---
+title: "Baixando dados de ocorrência no R"
+author: "Dorgival"
+date: "2025-05-14"
+output: html_document
+---
+
+Neste script, iremos baixar dados de ocorrência das espécies de aves frugívoras endêmicas da Mata Atlântica para o capitulo de ocupação, considerando a ocorrência temporal das espécies, ou seja, considerar registros na mesma coordenada ou próxima (longitude/latitude) em anos diferentes
+
+# Instalar Pacotes 
+
+```{r}
+
+# função para instalar pacotes se ainda nao estao instalados
+install_pack <- function(x){
+  new.packages <- x[!(x %in% installed.packages()[,"Package"])]
+  if(length(new.packages)) install.packages(new.packages)
+}
+
+# pacotes base + extras para coleta completa
+pacotes <- c(
+  "tidyverse", 
+  "rnaturalearth", 
+  "rnaturalearthdata", 
+  "tmap",
+  "data.table",
+  "rgbif",
+  "terra",
+  "sf",
+  "here",
+  "qs2"
+)
+
+# instale
+install_pack(pacotes)
+
+# carregue
+for(i in pacotes){
+  eval(bquote(library(.(i))))
+}
+
+
+```
+
+
+
+
+Shapefile da America do Sul
+
+```{r}
+# Carregue o shape file da america do sul
+if(file.exists(here("Data/south_america.shp"))){
+  SA <- vect(here("Data/south_america.shp"))
+} else {
+  SA <- rnaturalearth::ne_countries(scale = "small")
+  SA <- SA %>%
+    tidyterra::filter(continent=="South America")
+  writeVector(vect(SA), filename = here("Data/south_america.shp"))
+}
+```
+
+
+# Download de dados de ocorrencia do GBIF
+
+```{r}
+# lista de especies para download de dados de ocorrencia
+sps <- qs_read(here("Data/AF_birds_species_data.qs2"))
+sps <- sps$sps
+
+# quantas especies temos originalmente?
+length(sps)
+
+# Coletar no GBIF
+
+# colunas do GBIF que estamos interessados
+colunas_GBIF <- c('species', 'longitude','latitude', "kingdom", "phylum", "order", "family", "year")
+
+# crie pasta para salvar seus dados brutos
+dir_dados_brutos <- here("Data/Ocorrencias_bruto/")
+dir.create(dir_dados_brutos,recursive = TRUE, showWarnings = FALSE)
+
+# faca os downloads usando um loop
+for(i in 148:length(sps)){
+  
+  cat("\rBaixando especie", i, "de", length(sps))
+  
+  # pegue o a chave gbif ligada ao nome da especie
+  tmp <- name_backbone(name = sps[i], rank='species')
+  key <- tmp$usageKey
+  name <- tolower(gsub(" ","_",tmp$canonicalName))
+  
+  arquivo <- here(dir_dados_brutos, paste0(name, ".csv"))
+  
+  # Se o arquivo já existe, não faça o download novamente
+  
+  if(file.exists(arquivo)){
+    cat("\nArquivo já existe:", name, "- pulando\n")
+    next
+  }
+  
+  # faca o download dos dados de ocorrencia usando essa chave
+  occ_spocc_tmp <- occ_search(
+    taxonKey = key,
+    hasCoordinate = TRUE,
+    continent = "south_america",
+    basisOfRecord = c("HUMAN_OBSERVATION",
+                      "OBSERVATION",
+                      "PRESERVED_SPECIMEN",
+                      "OCCURRENCE"),
+    year = "1980,2025",
+    hasGeospatialIssue = FALSE,
+    occurrenceStatus = "PRESENT",
+    limit = 1e4, # vai demorar se ouver muitas ocorrencias para essa especie
+    fields = colunas_GBIF) 
+  
+  # selecione apenas os dados
+  occ_spocc_tmp <- lapply(1:length(occ_spocc_tmp), function(x){
+    occ_spocc_tmp[[x]]$data
+  })
+  
+  occ_spocc_tmp <- rbindlist(occ_spocc_tmp,fill = TRUE)
+  
+  if(nrow(occ_spocc_tmp)>30){ # salve se tem N de ocorrencias suficientes (>30)
+    
+    occ_spocc_tmp <- occ_spocc_tmp %>%
+      dplyr::mutate(
+        longitude = as.numeric(decimalLongitude),
+        latitude  = as.numeric(decimalLatitude)
+      ) %>% 
+      dplyr::select(colunas_GBIF)
+    
+    # salve os dados brutos
+    write.csv(occ_spocc_tmp, 
+              arquivo,
+              row.names = FALSE)
+    
+  }
+}
+
+```
+
+
+# Filtrar as ocorrencias
+```{r}
+
+# crie pasta para salvar seus dados limpos
+dir_dados_clean <- here("Data/Ocorrencias_clean/")
+dir.create(dir_dados_clean,recursive = TRUE, showWarnings = FALSE)
+
+# lista de especies baixadas
+sps_downloaded <- list.files(dir_dados_brutos)
+model_raster <- rast(here("Data/Worldclim/Present_SA/bio1.tif"))
+
+for(i in 1:length(sps)){
+  
+  if(!file.exists(here(dir_dados_clean,sps_downloaded[i]))){
+    occ_sp_i <- read.csv(here(dir_dados_brutos,sps_downloaded[i]))
+    
+    # remove duplicatas e outros potentiais problemas
+    # leia o help da funcao CoordinateCleaner::clean_coordinates
+    occ_sp_i <- 
+      CoordinateCleaner::clean_coordinates(
+        x = occ_sp_i,
+        lon = "longitude",
+        lat = "latitude",
+        value = "clean", 
+        tests = c("capitals", "centroids", "equal", "gbif", 
+                  "institutions", "seas", "urban", "zeros")  # sem "duplicates"
+      ) %>%
+      tibble::as_tibble() %>%
+      dplyr::mutate(lon = longitude, lat = latitude) %>%
+      sf::st_as_sf(coords = c("lon", "lat"), crs = 4326)
+    
+    if(nrow(occ_sp_i)>30){ # apenas se tem N de ocorrencias suficientes (>30)
+      # selection apenas pontos de ocorrencia dentro da America do Sul
+      occ_sp_i <- occ_sp_i %>%         # usa o objeto de pontos já em sf
+        sf::st_crop(SA)                     # recorta ao polígono da America do Sul
+    } else {
+      next
+    }
+    
+    if(nrow(occ_sp_i)>30){ # apenas se tem N de ocorrencias suficientes (>30)
+      # manter apenas uma ocorrencia por km2 (resolucao das variaveis ambientais). para evitar mais de uma ocorrencia por celula de grid (evita inflar a contribuição de regiões super amostradas)
+      test <- terra::cellFromXY(model_raster,terra::geom(vect(occ_sp_i))[,c("x","y")])
+      test <- which(duplicated(test))
+      if(length(test)>1){
+        occ_sp_i <- occ_sp_i[-test,]
+      }
+    } else {
+      next
+    }
+    
+    if(nrow(occ_sp_i)>30){ # salve se tem N de ocorrencias suficientes (>30)
+      
+      occ_sp_i <- occ_sp_i %>% as.data.frame %>% dplyr::select(colunas_GBIF)
+      
+      # salve os dados limpos
+      write.csv(occ_sp_i, 
+                here(dir_dados_clean,sps_downloaded[i]),
+                row.names = FALSE)
+      
+    } 
+  }
+}
+
+```
+
+

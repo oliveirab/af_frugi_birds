@@ -75,7 +75,7 @@ nrow(avoniche) # 11009
 names(avoniche)
 
 # 2) Filter
-# select birds with > 20% of diet fruits or seeds/grains
+# select birds with > 40% of diet fruits 
 frugivorous <- avoniche %>%
   mutate(Species = Species1,
          Family = Family1,
@@ -122,5 +122,11 @@ plot(AF, add=TRUE)
 par(mfrow=c(1,1))
 plot(AF_birds_richness_map, AF_birds_frugi_richness_map,
      xlab = "All birds", ylab = "Frugivorous birds")
+
+dados <- c(all=AF_birds_frugi_richness_map,frug=AF_birds_richness_map)
+dados <- as.data.frame(rast(dados))
+
+mod <- lm(frug~all, dados)
+summary(mod)
 
 #############
