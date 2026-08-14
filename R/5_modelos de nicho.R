@@ -76,6 +76,7 @@ for(i in 1:length(sps)){
   back <- na.omit(back)
   
   back <- wwf[wwf$ECO_NAME %in% back, ]
+  # plot(back);plot(sps_i_vect,add=TRUE)
   
   # ------------------------------------
   # Carregue as variáveis bioclimáticas do presente
@@ -163,9 +164,18 @@ for(i in 1:length(sps)){
     scale.models = TRUE,
     nb.cpu = N_cpus)
   
+  # Model ensemble models
+  ens_model_sp <- BIOMOD_EnsembleModeling(
+    bm.mod = model_sp, 
+    models.chosen = 'all',
+    em.by = 'all',
+    em.algo = "EMwmean",
+    metric.select = "TSS",
+    metric.eval = "TSS")
+  
   # ------------------------------------
   # Avalie o modelo
-  avaliacao <- get_evaluations(model_sp)
+  avaliacao <- get_evaluations(ens_model_sp)
   write.csv(avaliacao, 
             here::here(output_dir,paste0(resp_name,"_mod_eval.csv")),
             row.names = FALSE)
@@ -174,15 +184,14 @@ for(i in 1:length(sps)){
   # Projete para o presente
   projname <- "pres"
   
-  pres_proj_m <- BIOMOD_Projection(
-    bm.mod = model_sp, 
+  pres_proj_m <- BIOMOD_EnsembleForecasting(
+    bm.em = ens_model_sp, 
     new.env = pres_vars_MA_pca,
     proj.name = projname,
     nb.cpu = N_cpus,
     keep.in.memory = FALSE)
-  # salve a media das 3 rodadas
-  sp_i_pres <- rast(here(output_dir,gsub("_",".",resp_name),"proj_pres",paste0("proj_pres_",gsub("_",".",resp_name),".tif")))
-  sp_i_pres <- mean(sp_i_pres)
+  # salve o raster
+  sp_i_pres <- rast(here(output_dir,gsub("_",".",resp_name),"proj_pres",paste0("proj_pres_",gsub("_",".",resp_name),"_ensemble.tif")))
   # plot(sp_i_pres)
 
   writeRaster(sp_i_pres,
@@ -193,15 +202,14 @@ for(i in 1:length(sps)){
   
   projname <- "fut"
   
-  fut_proj_m <- BIOMOD_Projection(
-    bm.mod = model_sp, 
+  fut_proj_m <- BIOMOD_EnsembleForecasting(
+    bm.em = ens_model_sp, 
     new.env = fut_vars_MA_pca,
     proj.name = projname,
     nb.cpu = N_cpus,
     keep.in.memory = FALSE)
-  # salve a media das 3 rodadas
-  sp_i_fut <- rast(here(output_dir,gsub("_",".",resp_name),"proj_fut",paste0("proj_fut_",gsub("_",".",resp_name),".tif")))
-  sp_i_fut <- mean(sp_i_fut)
+  # salve o raster
+  sp_i_fut <- rast(here(output_dir,gsub("_",".",resp_name),"proj_fut",paste0("proj_fut_",gsub("_",".",resp_name),"_ensemble.tif")))
   # plot(sp_i_fut)
   
   writeRaster(sp_i_fut,

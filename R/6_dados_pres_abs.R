@@ -40,10 +40,12 @@ length(sps) # 171 species
 # Faça para o presente
 presabs_presente <- pblapply(sps, function(x){
   sps_i <- rast(here("Data/SDM",x,x,"proj_pres",paste0("proj_pres_mean_",gsub("[.]","_",x),".tif")))
+  # plot(sps_i)
   # limiar para presenca/ausencia
   limiar <- read.csv(here("Data/SDM",x,paste0(gsub("[.]","_",x),"_mod_eval.csv")))
-  limiar <- mean(limiar$cutoff)
+  limiar <- limiar$cutoff
   sps_i_presabs <- ifel(sps_i>limiar,1,0)
+  # plot(sps_i_presabs)
   return(sps_i_presabs)
 })
 
@@ -72,7 +74,7 @@ presabs_futuro <- pblapply(sps, function(x){
   sps_i <- rast(here("Data/SDM",x,x,"proj_fut",paste0("proj_fut_mean_",gsub("[.]","_",x),".tif")))
   # limiar para presenca/ausencia
   limiar <- read.csv(here("Data/SDM",x,paste0(gsub("[.]","_",x),"_mod_eval.csv")))
-  limiar <- mean(limiar$cutoff)
+  limiar <- limiar$cutoff
   sps_i_presabs <- ifel(sps_i>limiar,1,0)
   return(sps_i_presabs)
 })
