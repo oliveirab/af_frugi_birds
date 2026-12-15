@@ -27,7 +27,7 @@ library(qs2)
 # Brunno's laptop
 
 # Open birds geodatabase from Birdslife
-dist_folder <- here(getwd(),"Data")
+dist_folder <- here("Data")
 gdb_path <- here(dist_folder, "BOTW_2019/BOTW.gdb")
 
 gdb <- terra::vect(gdb_path)

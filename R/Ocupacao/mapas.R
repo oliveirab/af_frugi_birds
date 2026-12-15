@@ -34,7 +34,7 @@ grid_MA <- vect(here("Data/Mark/grid_55km_wgs84.shp"))
 
 
 # ----------------------------------
-# Abrir arquivo de ocupacao para 1 especie
+# Abrir arquivo de ocupacao para todas as especies
 sp_nomes <- list.files(here("Data/Mark/ocupacao"))
 sp_nomes <- gsub(".xlsx","",sp_nomes)
 sp_nomes <- sub("^[0-9]+-", "", sp_nomes)
@@ -45,6 +45,8 @@ sp_ocupacao <- lapply(sp_ocupacao, function(x){
   read_excel(x)
 })
 
+# Gerar um mapa para cada espécie
+# Agrega tudo em um arquivo
 sp_grid <- lapply(sp_ocupacao, function(x){
   tmp <- merge(grid_MA,x,
                by.x = "Cell",
@@ -59,6 +61,7 @@ sp_grid <- lapply(1:length(sp_nomes), function(x){
 })
 sp_grid <- do.call(cbind,sp_grid)
 
+# Calcula a ocupação média por grid
 sp_grid <- cbind(grid_MA,sp_grid)
 sp_grid$media_psi <- rowMeans(as.data.frame(sp_grid[,sp_nomes]), na.rm = TRUE)
   
@@ -68,6 +71,16 @@ ggplot() +
                        name = "Media PSI")+
   theme_bw() 
 
+# Calcula o desvio padrão da ocupação por grid
+sp_grid$SD_psi <- apply(as.data.frame(sp_grid[,sp_nomes]), 1, sd, na.rm = TRUE)
+
+ggplot() +
+  geom_spatvector(data = sp_grid, aes(fill = SD_psi)) +
+  scale_fill_viridis_c(na.value = "transparent",
+                       name = "SD PSI")+
+  theme_bw() 
+
+# Mapea todas as espécies, uma a uma
 sp_grid_sf <- st_as_sf(sp_grid)
 
 sp_grid_long <- sp_grid_sf |>
