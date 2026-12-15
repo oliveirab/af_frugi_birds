@@ -1,0 +1,6 @@
+"test","n","statistic","Z_or_LR","P"
+"Kmult, all 9 variables (standardised)",44,0.15,0,0.14
+"Kmult, without forest cover",44,0.1453,0,0.195
+"Kmult, 40 species with phylogenetic data only",40,0.158,0,0.181
+"Kmult, unstandardised logits",44,0.1576,0,0.077
+"Multivariate lambda (LRT vs lambda = 0)",44,0,0,1

@@ -1,0 +1,12 @@
+"statistic","median","min","max"
+"Kmult",0.1463,0.0853,0.1693
+"CobFlorestal",7.424e-05,7.348e-05,7.471e-05
+"CobAgropastoril",7.424e-05,7.348e-05,7.471e-05
+"IsolFlorestal",7.424e-05,7.348e-05,7.471e-05
+"IntegrFlorestal",0.1258,7.392e-05,0.1679
+"Rugosidade",7.424e-05,7.348e-05,7.471e-05
+"Elevacao",7.424e-05,7.348e-05,7.471e-05
+"TempTrimSeco",0.6711,7.467e-05,0.7504
+"Precip",7.424e-05,7.348e-05,7.471e-05
+"SazonPrecip",7.424e-05,7.348e-05,7.471e-05
+"Kmult P (20 trees)",0.123,0.064,0.238

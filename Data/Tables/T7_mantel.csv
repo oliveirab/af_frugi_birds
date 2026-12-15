@@ -1,0 +1,6 @@
+"test","r","P"
+"Response ~ Phylogeny",0.1001,0.168
+"Response ~ Traits",0.07127,0.225
+"Traits ~ Phylogeny",0.5858,0.001
+"Response ~ Traits | Phylogeny",0.01565,0.383
+"Response ~ Phylogeny | Traits",0.0722,0.184

@@ -1,0 +1,7 @@
+"fraction","adjR2","P"
+"[a] traits only",0.02451,0.252
+"[b] phylogeny only",0.001698,0.374
+"[c] shared",-0.007507,NA
+"[d] residual",0.9813,NA
+"traits total [a+c]",0.017,0.309
+"phylogeny total [b+c]",-0.005809,0.522

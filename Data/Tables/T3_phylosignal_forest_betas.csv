@@ -1,0 +1,3 @@
+"response","model","n","K","P_K","lambda","LR_lambda","P_lambda"
+"beta forest cover","with SE as measurement error",40,0.4956,0.465,0,0,1
+"beta forest cover","without SE",40,0.02994,1,0,0,1
